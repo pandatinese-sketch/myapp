@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>Моё приложение с QR-кодом</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js">
+    </script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .app-container {
+            background: white;
+            border-radius: 40px;
+            padding: 40px 32px;
+            max-width: 480px;
+            width: 100%;
+            box-shadow: 0 30px 80px rgba(0, 0, 0, 0.3);
+            animation: slideUp 0.6s ease-out;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(40px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .app-icon {
+            width: 70px;
+            height: 70px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 36px;
+            margin-bottom: 20px;
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        h1 {
+            font-size: 28px;
+            font-weight: 800;
+            color: #1a1a2e;
+            margin-bottom: 8px;
+            line-height: 1.2;
+        }
+
+        .subtitle {
+            font-size: 16px;
+            color: #666;
+            margin-bottom: 24px;
+            font-weight: 400;
+            border-left: 4px solid #667eea;
+            padding-left: 14px;
+        }
+
+        .alert-box {
+            background: #fef3c7;
+            border-left: 4px solid #f59e0b;
+            padding: 16px 20px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            display: none;
+        }
+
+        .alert-box.show {
+            display: block;
+        }
+
+        .alert-box h4 {
+            color: #92400e;
+            margin-bottom: 6px;
+            font-size: 15px;
+        }
+
+        .alert-box p {
+            color: #78350f;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .alert-box .host-link {
+            display: inline-block;
+            background: #92400e;
+            color: white;
+            padding: 4px 14px;
+            border-radius: 20px;
+            font-size: 13px;
+            margin-top: 8px;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .content-box {
+            background: #f8f9ff;
+            border-radius: 20px;
+            padding: 20px 24px;
+            margin-bottom: 28px;
+            border: 1px solid #e8ecff;
+        }
+
+        .content-box p {
+            color: #2d2d44;
+            line-height: 1.8;
+            font-size: 15px;
+            margin-bottom: 12px;
+        }
+
+        .content-box p:last-child {
+            margin-bottom: 0;
+        }
+
+        .highlight-text {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-weight: 700;
+        }
+
+        .qr-section {
+            background: #f8f9ff;
+            border-radius: 20px;
+            padding: 24px;
+            text-align: center;
+            border: 2px dashed #d0d7ff;
+            margin-bottom: 20px;
+        }
+
+        .qr-section h3 {
+            font-size: 16px;
+            color: #1a1a2e;
+            margin-bottom: 16px;
+            font-weight: 600;
+        }
+
+        #qrcode {
+            display: inline-block;
+            background: white;
+            padding: 16px;
+            border-radius: 16px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
+        }
+
+        #qrcode img,
+        #qrcode canvas {
+            display: block !important;
+            width: 180px !important;
+            height: 180px !important;
+        }
+
+        .qr-hint {
+            margin-top: 12px;
+            font-size: 13px;
+            color: #888;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .qr-hint span {
+            background: #eef1ff;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            color: #667eea;
+            font-weight: 600;
+        }
+
+        .info-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: #f0f2ff;
+            padding: 12px 18px;
+            border-radius: 14px;
+            margin-top: 16px;
+            font-size: 13px;
+            color: #555;
+        }
+
+        .info-row .label {
+            font-weight: 500;
+        }
+
+        .info-row .value {
+            font-family: monospace;
+            color: #667eea;
+            font-size: 12px;
+            background: white;
+            padding: 4px 12px;
+            border-radius: 10px;
+            max-width: 200px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .actions {
+            display: flex;
+            gap: 12px;
+            margin-top: 20px;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 14px;
+            border: none;
+            border-radius: 16px;
+            font-weight: 600;
+            font-size: 15px;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            box-shadow: 0 6px 16px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-primary:active {
+            transform: translateY(0);
+        }
+
+        .btn-secondary {
+            background: #f0f2ff;
+            color: #667eea;
+        }
+
+        .btn-secondary:hover {
+            background: #e4e8ff;
+        }
+
+        .footer {
+            margin-top: 24px;
+            text-align: center;
+            font-size: 12px;
+            color: #aaa;
+            border-top: 1px solid #eee;
+            padding-top: 18px;
+        }
+
+        .badge {
+            display: inline-block;
+            background: #34d399;
+            color: white;
+            font-size: 11px;
+            font-weight: 700;
+            padding: 2px 12px;
+            border-radius: 20px;
+            letter-spacing: 0.5px;
+            margin-left: 8px;
+        }
+
+        .deploy-steps {
+            background: #f0f2ff;
+            border-radius: 16px;
+            padding: 16px 20px;
+            margin-top: 16px;
+            font-size: 14px;
+            color: #1a1a2e;
+            display: none;
+        }
+
+        .deploy-steps.show {
+            display: block;
+        }
+
+        .deploy-steps ol {
+            margin-left: 20px;
+            margin-top: 8px;
+        }
+
+        .deploy-steps li {
+            margin-bottom: 6px;
+        }
+
+        .deploy-steps .step-link {
+            color: #667eea;
+            font-weight: 600;
+            text-decoration: none;
+        }
+
+        @media (max-width: 480px) {
+            .app-container {
+                padding: 28px 20px;
+            }
+            h1 {
+                font-size: 24px;
+            }
+            #qrcode img,
+            #qrcode canvas {
+                width: 150px !important;
+                height: 150px !important;
+            }
+            .info-row {
+                flex-direction: column;
+                gap: 6px;
+                align-items: flex-start;
+            }
+            .info-row .value {
+                max-width: 100%;
+                width: 100%;
+            }
+            .actions {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="app-container" id="app">
+        <!-- Иконка приложения -->
+        <div class="app-icon">📱</div>
+
+        <!-- Заголовок -->
+        <h1>
+            Моё приложение
+            <span class="badge">v1.0</span>
+        </h1>
+        <div class="subtitle">
+            ✨ Создано специально для тебя
+        </div>
+
+        <!-- ПРЕДУПРЕЖДЕНИЕ (показывается только если открыто локально) -->
+        <div class="alert-box" id="alertBox">
+            <h4>⚠️ Внимание!</h4>
+            <p>
+                Приложение открыто <strong>локально</strong> (через файл).
+                QR-код будет работать только после <strong>заливки на хостинг</strong>.
+            </p>
+            <a href="#" class="host-link" id="hostingLink">🌐 Как залить на хостинг →</a>
+        </div>
+
+        <!-- Текст приложения -->
+        <div class="content-box">
+            <p>
+                <strong>Привет! 👋</strong> Это приложение создал 
+                <span class="highlight-text">искусственный интеллект</span> 
+                специально для тебя.
+            </p>
+            <p>
+                Здесь ты видишь QR-код, который ведёт <strong>обратно в это же приложение</strong>. 
+                То есть ты можешь поделиться им с другом, он отсканирует — и попадёт сюда же!
+            </p>
+            <p>
+                🎯 <strong>Цель:</strong> показать, как работает QR-код, который ссылается 
+                на самого себя. Удобно для демонстраций, визиток или быстрого доступа.
+            </p>
+        </div>
+
+        <!-- QR-код -->
+        <div class="qr-section">
+            <h3>📸 QR-код приложения</h3>
+            <div id="qrcode"></div>
+            <div class="qr-hint">
+                <span>🔗</span> Отсканируй → попадёшь сюда
+                <span>🔄</span>
+            </div>
+        </div>
+
+        <!-- Инструкция по заливке -->
+        <div class="deploy-steps" id="deploySteps">
+            <h4>🚀 Как залить приложение на хостинг:</h4>
+            <ol>
+                <li>
+                    <strong>GitHub Pages:</strong> 
+                    <a href="https://github.com" target="_blank" class="step-link">github.com</a> 
+                    → создай репозиторий → загрузи index.html → включи Pages
+                </li>
+                <li>
+                    <strong>Netlify:</strong> 
+                    <a href="https://app.netlify.com" target="_blank" class="step-link">app.netlify.com</a> 
+                    → просто перетащи папку с файлом
+                </li>
+                <li>
+                    <strong>Vercel:</strong> 
+                    <a href="https://vercel.com" target="_blank" class="step-link">vercel.com</a> 
+                    → загрузи проект → получи ссылку
+                </li>
+            </ol>
+            <p style="margin-top: 10px; font-size: 13px; color: #666;">
+                ✅ Все способы <strong>бесплатные</strong> и занимают 2 минуты!
+            </p>
+        </div>
+
+        <!-- Информация о ссылке -->
+        <div class="info-row">
+            <span class="label">🔗 Текущая ссылка:</span>
+            <span class="value" id="currentUrl">загрузка...</span>
+        </div>
+
+        <!-- Кнопки действий -->
+        <div class="actions">
+            <button class="btn btn-primary" id="scanBtn">
+                📷 Сканировать QR
+            </button>
+            <button class="btn btn-secondary" id="shareBtn">
+                📤 Поделиться
+            </button>
+        </div>
+
+        <!-- Подвал -->
+        <div class="footer">
+            Сделано с ❤️ · QR-код ведёт на эту страницу
+        </div>
+    </div>
+
+    <script>
+        (function() {
+            const currentUrl = window.location.href;
+            const isLocal = currentUrl.startsWith('file://') || currentUrl.includes('localhost');
+
+            // Элементы
+            const qrContainer = document.getElementById('qrcode');
+            const urlDisplay = document.getElementById('currentUrl');
+            const scanBtn = document.getElementById('scanBtn');
+            const shareBtn = document.getElementById('shareBtn');
+            const alertBox = document.getElementById('alertBox');
+            const deploySteps = document.getElementById('deploySteps');
+            const hostingLink = document.getElementById('hostingLink');
+
+            // Показываем ссылку
+            urlDisplay.textContent = currentUrl;
+
+            // Если открыто локально — показываем предупреждение
+            if (isLocal) {
+                alertBox.classList.add('show');
+                alertBox.style.display = 'block';
+                console.warn('⚠️ Приложение открыто локально! QR-код не будет работать на других устройствах.');
+            }
+
+            // Показываем/скрываем инструкцию по клику
+            hostingLink.addEventListener('click', function(e) {
+                e.preventDefault();
+                deploySteps.classList.toggle('show');
+            });
+
+            // Генерируем QR-код
+            function generateQR() {
+                qrContainer.innerHTML = '';
+                new QRCode(qrContainer, {
+                    text: currentUrl,
+                    width: 180,
+                    height: 180,
+                    colorDark: '#1a1a2e',
+                    colorLight: '#ffffff',
+                    correctLevel: QRCode.CorrectLevel.H
+                });
+            }
+
+            generateQR();
+
+            // --- Кнопка "Сканировать" ---
+            scanBtn.addEventListener('click', function() {
+                if (isLocal) {
+                    alert(
+                        '⚠️ QR-код работает только после заливки на хостинг!\n\n' +
+                        'Сейчас приложение открыто локально (file://).\n' +
+                        'Другие устройства не могут открыть эту ссылку.\n\n' +
+                        'Нажми "Как залить на хостинг →" для инструкции.'
+                    );
+                    deploySteps.classList.add('show');
+                    return;
+                }
+
+                const confirmed = confirm(
+                    '📱 Отсканируй QR-код камерой телефона.\n\n' +
+                    'Нажми "OK", чтобы перейти по ссылке (симуляция сканирования).\n\n' +
+                    'Ссылка: ' + currentUrl
+                );
+
+                if (confirmed) {
+                    window.open(currentUrl, '_blank');
+                }
+            });
+
+            // --- Кнопка "Поделиться" ---
+            shareBtn.addEventListener('click', function() {
+                if (isLocal) {
+                    alert(
+                        '⚠️ Сначала залей приложение на хостинг!\n' +
+                        'Локальная ссылка (file://) не работает на других устройствах.\n\n' +
+                        'Нажми "Как залить на хостинг →" для инструкции.'
+                    );
+                    deploySteps.classList.add('show');
+                    return;
+                }
+
+                if (navigator.share) {
+                    navigator.share({
+                        title: 'Моё приложение с QR-кодом',
+                        text: 'Отсканируй QR-код и попади в это приложение!',
+                        url: currentUrl
+                    }).catch(() => {});
+                } else {
+                    navigator.clipboard.writeText(currentUrl).then(() => {
+                        alert('✅ Ссылка скопирована!\n\n' + currentUrl);
+                    }).catch(() => {
+                        prompt('📋 Скопируй ссылку вручную:', currentUrl);
+                    });
+                }
+            });
+
+            // Клик по QR-коду
+            qrContainer.addEventListener('click', function() {
+                alert('🔗 Ссылка на это приложение:\n\n' + currentUrl);
+            });
+
+            console.log('✅ Приложение загружено!');
+            console.log('📍 URL:', currentUrl);
+            console.log('📱 Локальный режим:', isLocal ? 'ДА (QR не работает)' : 'НЕТ (QR работает)');
+        })();
+    </script>
+
+</body>
+</html>
